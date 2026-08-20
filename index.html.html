@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#14181c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pannes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAB3UlEQVR42u3dwRGCMBRFUclQAgsWrGiOmmzONWVYgLJiJrwk5zQgxusXnUyclnV7wT/FEiAOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB+JAHCAOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB+JAHIgDfsyZl/V5r6O9Evtxpl3SlHb2+YBZxCYSFMfgWQQmUpThU9UNKW3GYWxkronJQXAcxkbsypgcXJqTLy7wd6GhZqfJgTgQB+JAHIgDcSAOxIE4EAeIA3EgDsSBOBAH4qB1c8fPrc72u473MhZl3H+gXjfQF2U0+ojiQByIA3EgDsSBOEAciANxIA7EgTgQB+JAHIgDxIE4EAfiQByIA3EgDsSBOEAciANxIA7EgTgQRz31z+nq8mQwk4Px4qj2Vt6Ps9cDBXs+anKQP7Q2ORAH4kAciANxIA4QB+JAHIgDcSAOxIE4EAfiQByWgCvR2wR7/TNfkwNx3GYbcOzKmBxkx2F4ZK6JyUF8HIZH4GpMy7r5+iqLNuIYNpHA2RkaB+45EAfiQByIA3FYAsSBOBAH4kAciANxIA7EgThAHIgDcSAOxIE4EAfiQByIA8SBOBAH4kAciANxIA7EgThAHIgDcSAOxMGjvnDrPB3heg9CAAAAAElFTkSuQmCC">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAB3UlEQVR42u3dwRGCMBRFUclQAgsWrGiOmmzONWVYgLJiJrwk5zQgxusXnUyclnV7wT/FEiAOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB+JAHCAOxIE4EAfiQByIA3EgDsQB4kAciANxIA7EgTgQB+JAHIgDfsyZl/V5r6O9Evtxpl3SlHb2+YBZxCYSFMfgWQQmUpThU9UNKW3GYWxkronJQXAcxkbsypgcXJqTLy7wd6GhZqfJgTgQB+JAHIgDcSAOxIE4EAeIA3EgDsSBOBAH4qB1c8fPrc72u473MhZl3H+gXjfQF2U0+ojiQByIA3EgDsSBOEAciANxIA7EgTgQB+JAHIgDxIE4EAfiQByIA3EgDsSBOEAciANxIA7EgTgQRz31z+nq8mQwk4Px4qj2Vt6Ps9cDBXs+anKQP7Q2ORAH4kAciANxIA4QB+JAHIgDcSAOxIE4EAfiQByWgCvR2wR7/TNfkwNx3GYbcOzKmBxkx2F4ZK6JyUF8HIZH4GpMy7r5+iqLNuIYNpHA2RkaB+45EAfiQByIA3FYAsSBOBAH4kAciANxIA7EgThAHIgDcSAOxIE4EAfiQByIA8SBOBAH4kAciANxIA7EgThAHIgDcSAOxMGjvnDrPB3heg9CAAAAAElFTkSuQmCC">
+<title>Recherche de panne — Otis / Orona</title>
+<style>
+:root{
+  --void:#14181c;--panel:#1e242a;--panel-2:#252d34;--rail:#333d46;
+  --paper:#e9e7e2;--paper-dim:#9aa3ab;
+  --signal:#f2b134;--signal-dim:#7a5c1c;
+  --live:#4ec9a5;--stop:#e0574f;--otis:#5b9dd9;--orona:#4ec9a5;--r:10px;
+  --f-display:"Avenir Next Condensed","Roboto Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:ui-monospace,SFMono-Regular,Menlo,"Roboto Mono","Courier New",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--void);color:var(--paper)}
+body{font-family:var(--f-body);font-size:15px;line-height:1.5}
+.mono{font-family:var(--f-mono)}
+
+.app{max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;
+  padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;padding:14px 16px 12px;border-bottom:1px solid var(--rail);position:sticky;top:0;background:var(--void);z-index:20}
+.top .mark{width:26px;height:26px;flex-shrink:0;border:1.5px solid var(--signal);border-radius:3px;display:flex;align-items:center;justify-content:center}
+.top .mark i{display:block;width:8px;height:8px;background:var(--signal);border-radius:1px}
+.top h1{font-family:var(--f-display);font-size:19px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;line-height:1}
+.top .site{margin-left:auto;text-align:right;font-size:11px;color:var(--paper-dim);line-height:1.3}
+.top .site b{display:block;color:var(--paper);font-size:12px;font-weight:600}
+
+/* ---- barre d'onglets ---- */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);
+  border-top:1px solid var(--rail);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{flex:1;background:none;border:0;color:var(--paper-dim);font:inherit;font-size:11px;
+  font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:11px 4px 12px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;gap:5px;transition:color .15s}
+.tabs button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7}
+.tabs button.on{color:var(--signal)}
+
+.view{display:none}
+.view.on{display:block}
+
+/* ---- diagnostic ---- */
+.stage{display:flex;flex:1}
+.hoist{width:52px;flex-shrink:0;position:relative;padding:22px 0 40px}
+.hoist .line{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:repeating-linear-gradient(to bottom,var(--rail) 0 6px,transparent 6px 12px)}
+.hoist .stops{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between}
+.hoist .stop{display:flex;align-items:center;justify-content:center;height:14px}
+.hoist .stop span{width:14px;height:2px;background:var(--rail);border-radius:2px;transition:.3s}
+.hoist .stop.done span{background:var(--signal-dim);width:20px}
+.car{position:absolute;left:50%;margin-left:-13px;width:26px;height:30px;background:var(--panel-2);border:1.5px solid var(--signal);border-radius:4px;display:flex;align-items:center;justify-content:center;transition:top .45s cubic-bezier(.4,.9,.3,1);z-index:3}
+.car b{font-family:var(--f-mono);font-size:11px;font-weight:600;color:var(--signal)}
+.main{flex:1;min-width:0;padding:20px 16px 30px}
+
+.screen{display:none;animation:in .3s ease both}
+.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.eyebrow{font-family:var(--f-display);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--signal);margin-bottom:6px}
+h2{font-family:var(--f-display);font-size:27px;font-weight:600;line-height:1.1;margin-bottom:8px}
+.lede{color:var(--paper-dim);font-size:14px;margin-bottom:20px}
+
+.btn{display:block;width:100%;text-align:left;cursor:pointer;background:var(--panel);color:var(--paper);border:1px solid var(--rail);border-radius:var(--r);padding:14px 16px;margin-bottom:9px;font:inherit;transition:.15s}
+.btn:hover{border-color:var(--paper-dim)}
+.btn:active{transform:scale(.99)}
+.btn:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.btn .lab{font-weight:600;display:block}
+.btn .sub{display:block;font-size:12.5px;color:var(--paper-dim);margin-top:2px}
+.btn.yes{border-left:3px solid var(--live)}
+.btn.no{border-left:3px solid var(--stop)}
+.btn.go{background:var(--signal);color:#14181c;border-color:var(--signal);text-align:center;font-weight:600}
+.btn.go .lab{text-align:center}
+.btn.ghost{background:transparent;text-align:center;color:var(--paper-dim);font-size:13px;padding:11px}
+
+.field{margin-bottom:12px}
+.field label{display:block;font-family:var(--f-display);font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--paper-dim);margin-bottom:5px}
+.field input,.field textarea{width:100%;background:var(--panel);border:1px solid var(--rail);border-radius:8px;color:var(--paper);padding:11px 12px;font:inherit;font-size:15px}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--signal)}
+.field textarea{min-height:84px;resize:vertical}
+.segs{display:flex;gap:7px}
+.seg{flex:1;text-align:center;padding:11px 4px;border:1px solid var(--rail);border-radius:8px;background:var(--panel);cursor:pointer;font-size:14px;font-weight:500;transition:.15s}
+.seg.sel{background:var(--signal);color:#14181c;border-color:var(--signal);font-weight:600}
+
+.warn{border:1px solid var(--signal-dim);background:rgba(242,177,52,.07);border-radius:var(--r);padding:13px 15px;margin-bottom:18px}
+.warn .t{font-family:var(--f-display);font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--signal);margin-bottom:4px}
+.warn p{font-size:13.5px;color:var(--paper-dim)}
+.warn code{font-family:var(--f-mono);color:var(--signal);font-size:12.5px}
+
+.check{border:1px solid var(--rail);border-radius:var(--r);background:var(--panel);margin-bottom:9px;overflow:hidden;transition:.2s}
+.check.ok{border-color:rgba(78,201,165,.45);opacity:.6}
+.check.hit{border-color:var(--stop);opacity:1}
+.check .row{display:flex;gap:12px;padding:13px 15px;align-items:flex-start}
+.check .n{font-family:var(--f-mono);font-size:12px;font-weight:600;color:var(--signal);padding-top:2px;flex-shrink:0;width:18px}
+.check.ok .n{color:var(--live)}
+.check.hit .n{color:var(--stop)}
+.check .body{flex:1;min-width:0}
+.check .t{font-weight:600;font-size:14.5px}
+.check .d{font-size:13px;color:var(--paper-dim);margin-top:3px}
+.note{margin-top:8px;padding:8px 10px;border-radius:7px;font-size:12.5px;background:var(--panel-2);border-left:2px solid var(--rail);color:var(--paper-dim)}
+.note b{color:var(--paper);font-family:var(--f-display);letter-spacing:.08em;text-transform:uppercase;font-size:11.5px;font-weight:700}
+.note code{font-family:var(--f-mono);color:var(--signal);font-size:12px}
+.acts{display:flex;gap:1px;border-top:1px solid var(--rail);background:var(--rail)}
+.acts button{flex:1;border:0;background:var(--panel);color:var(--paper-dim);padding:10px 4px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.acts button.a-ok.sel{background:rgba(78,201,165,.16);color:var(--live)}
+.acts button.a-hit.sel{background:rgba(224,87,79,.16);color:var(--stop)}
+
+.recap{background:var(--panel);border:1px solid var(--rail);border-radius:var(--r);padding:15px;font-family:var(--f-mono);font-size:12.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;max-height:44vh;overflow:auto}
+
+/* ---- codes ---- */
+.codes-wrap{padding:20px 16px 30px}
+.searchbar{position:sticky;top:53px;background:var(--void);padding-bottom:12px;z-index:15}
+.searchbox{position:relative}
+.searchbox input{width:100%;background:var(--panel);border:1px solid var(--rail);border-radius:9px;
+  color:var(--paper);padding:13px 40px 13px 14px;font-family:var(--f-mono);font-size:16px}
+.searchbox input:focus{outline:none;border-color:var(--signal)}
+.searchbox input::placeholder{font-family:var(--f-body);color:var(--paper-dim)}
+.clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;
+  color:var(--paper-dim);font-size:20px;padding:6px 10px;cursor:pointer;line-height:1}
+.filters{display:flex;gap:7px;margin-top:9px}
+.filters .f{flex:1;text-align:center;padding:8px 4px;border:1px solid var(--rail);border-radius:7px;
+  background:var(--panel);cursor:pointer;font-size:13px;font-weight:500;transition:.15s}
+.filters .f.sel{background:var(--signal);color:#14181c;border-color:var(--signal);font-weight:600}
+.count{font-size:12px;color:var(--paper-dim);margin:4px 0 14px}
+
+.code{border:1px solid var(--rail);border-radius:var(--r);background:var(--panel);margin-bottom:9px;overflow:hidden}
+.code .hd{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
+.code .num{font-family:var(--f-mono);font-size:15px;font-weight:600;color:var(--signal);flex-shrink:0}
+.code .ttl{font-size:14px;font-weight:600;flex:1;min-width:0}
+.code .tag{font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:2px 7px;border-radius:4px;flex-shrink:0}
+.code .tag.otis{background:rgba(91,157,217,.16);color:var(--otis)}
+.code .tag.orona{background:rgba(78,201,165,.16);color:var(--orona)}
+.code .bd{display:none;padding:0 14px 14px;border-top:1px solid var(--rail);margin-top:0;padding-top:12px}
+.code.open .bd{display:block}
+.code .sys{font-family:var(--f-mono);font-size:11.5px;color:var(--paper-dim);margin-bottom:8px}
+.code .desc{font-size:13.5px;color:var(--paper-dim);margin-bottom:10px}
+.code .do{background:var(--panel-2);border-left:2px solid var(--signal);border-radius:7px;padding:9px 11px;font-size:13px}
+.code .do b{font-family:var(--f-display);font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--signal);display:block;margin-bottom:3px}
+.code .goto{margin-top:9px;font-size:12.5px;color:var(--paper-dim)}
+.code .goto span{color:var(--signal);font-weight:600}
+.empty{text-align:center;padding:36px 16px;color:var(--paper-dim);font-size:14px}
+.empty b{display:block;color:var(--paper);font-size:16px;margin-bottom:5px}
+
+.toast{position:fixed;left:50%;bottom:82px;transform:translate(-50%,20px);background:var(--live);color:#14181c;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--rail);font-size:11.5px;color:var(--paper-dim);display:flex;justify-content:space-between;gap:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:360px){.hoist{width:40px}.main{padding-left:12px;padding-right:12px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="top">
+    <div class="mark"><i></i></div>
+    <h1 id="topTitle">Recherche de panne</h1>
+    <div class="site" id="topSite"></div>
+  </div>
+
+  <!-- ============ VUE DIAGNOSTIC ============ -->
+  <div class="view on" id="v-diag">
+  <div class="stage">
+    <div class="hoist">
+      <div class="line"></div>
+      <div class="stops" id="stops"></div>
+      <div class="car" id="car"><b>1</b></div>
+    </div>
+    <div class="main">
+
+      <section class="screen on" id="s-home">
+        <div class="eyebrow">Nouvelle intervention</div>
+        <h2>Qu'est-ce qu'on a<br>sur cet avis ?</h2>
+        <p class="lede">Trois infos suffisent. Le reste se remplit en descendant.</p>
+        <div class="field"><label for="fAvis">N° d'avis</label><input id="fAvis" class="mono" inputmode="numeric" placeholder="25816127"></div>
+        <div class="field"><label for="fSite">Site</label><input id="fSite" placeholder="ZAC Charcot — Puteaux"></div>
+        <div class="field"><label>Marque de l'appareil</label>
+          <div class="segs" id="segBrand">
+            <div class="seg" data-b="otis">Otis</div>
+            <div class="seg" data-b="orona">Orona</div>
+            <div class="seg" data-b="autre">Autre</div>
+          </div></div>
+        <div class="field"><label for="fMotif">Motif annoncé</label><input id="fMotif" placeholder="En panne, bloqué au 4ème"></div>
+        <button class="btn go" onclick="go('s-safety',1)"><span class="lab">Commencer</span></button>
+      </section>
+
+      <section class="screen" id="s-safety">
+        <div class="eyebrow">Avant tout</div>
+        <h2>Sécurité</h2>
+        <p class="lede">Non négociable. Si quelqu'un est enfermé : dégagement d'abord, diagnostic ensuite.</p>
+        <div id="safeList"></div>
+        <button class="btn go" onclick="go('s-q1',2)"><span class="lab">C'est fait — passer au tri</span></button>
+      </section>
+
+      <section class="screen" id="s-q1">
+        <div class="eyebrow">Tri · question 1</div>
+        <h2>L'appareil est-il sous tension ?</h2>
+        <p class="lede">Éclairage cabine, afficheur palier, voyants d'armoire.</p>
+        <button class="btn yes" onclick="answer(1,'oui')"><span class="lab">Oui, il y a du courant</span></button>
+        <button class="btn no" onclick="answer(1,'non')"><span class="lab">Non, rien ne s'allume</span><span class="sub">Tout est éteint, aucun signe de vie</span></button>
+      </section>
+
+      <section class="screen" id="s-q2">
+        <div class="eyebrow">Tri · question 2</div>
+        <h2>Les appels s'enregistrent-ils ?</h2>
+        <p class="lede">Appuie sur un bouton palier : le voyant s'allume et reste allumé ?</p>
+        <button class="btn yes" onclick="answer(2,'oui')"><span class="lab">Oui, l'appel est pris</span></button>
+        <button class="btn no" onclick="answer(2,'non')"><span class="lab">Non, rien ne s'enregistre</span><span class="sub">Ou le voyant s'éteint aussitôt</span></button>
+      </section>
+
+      <section class="screen" id="s-q3">
+        <div class="eyebrow">Tri · question 3</div>
+        <h2>Les portes font-elles un cycle complet ?</h2>
+        <p class="lede">Ouverture franche, fermeture jusqu'au bout, sans réouverture parasite.</p>
+        <button class="btn yes" onclick="answer(3,'oui')"><span class="lab">Oui, le cycle est propre</span></button>
+        <button class="btn no" onclick="answer(3,'non')"><span class="lab">Non, ça coince aux portes</span><span class="sub">Bloque, se rouvre, ralentit ou fait du bruit</span></button>
+      </section>
+
+      <section class="screen" id="s-q4">
+        <div class="eyebrow">Tri · question 4</div>
+        <h2>Et la cabine, elle part ?</h2>
+        <p class="lede">Lance un appel et observe le moment exact où ça décroche.</p>
+        <button class="btn no" onclick="answer(4,'nepart')"><span class="lab">Elle ne démarre pas</span><span class="sub">Portes fermées, ordre donné, rien ne bouge</span></button>
+        <button class="btn" onclick="answer(4,'niveau')"><span class="lab">Elle part mais s'arrête mal</span><span class="sub">Hors niveau, décalage, recalages à répétition</span></button>
+        <button class="btn yes" onclick="answer(4,'ok')"><span class="lab">Tout fonctionne devant moi</span><span class="sub">Rien à reproduire — panne intermittente</span></button>
+      </section>
+
+      <section class="screen" id="s-branch">
+        <div class="eyebrow" id="bEyebrow"></div>
+        <h2 id="bTitle"></h2>
+        <p class="lede" id="bLede"></p>
+        <div class="warn"><div class="t">Lire avant de reset</div><p id="warnTxt"></p></div>
+        <div id="checks"></div>
+        <button class="btn go" onclick="buildRecap()"><span class="lab">Terminer et générer le compte-rendu</span></button>
+        <button class="btn ghost" onclick="go('s-q1',2)">Reprendre le tri depuis le début</button>
+      </section>
+
+      <section class="screen" id="s-recap">
+        <div class="eyebrow">Intervention</div>
+        <h2>Compte-rendu</h2>
+        <p class="lede">Prêt à coller dans ton registre ou dans le rapport mensuel.</p>
+        <div class="field"><label for="fCodes">Codes relevés</label><input id="fCodes" class="mono" placeholder="1, 345 — ou 2703"></div>
+        <div class="field"><label for="fCause">Cause retenue et remise en service</label>
+          <textarea id="fCause" placeholder="Ex. : contact de porte palière 4ème encrassé, nettoyé et réglé. 3 cycles complets sur toute la course, RAS."></textarea></div>
+        <div class="field"><div class="segs" style="margin-bottom:10px">
+          <div style="flex:1"><label for="fArr">Arrivée</label><input id="fArr" class="mono" placeholder="16h00"></div>
+          <div style="flex:1"><label for="fDep">Départ</label><input id="fDep" class="mono" placeholder="16h30"></div>
+        </div></div>
+        <div class="recap" id="recapBox"></div>
+        <button class="btn go" style="margin-top:12px" onclick="copyRecap()"><span class="lab">Copier le compte-rendu</span></button>
+        <button class="btn ghost" onclick="location.reload()">Nouvelle intervention</button>
+        <div class="foot"><span>Otis · Orona</span><span class="mono" id="footDate"></span></div>
+      </section>
+
+    </div>
+  </div>
+  </div>
+
+  <!-- ============ VUE CODES ============ -->
+  <div class="view" id="v-codes">
+    <div class="codes-wrap">
+      <div class="searchbar">
+        <div class="searchbox">
+          <input id="q" inputmode="search" placeholder="Code ou mot-clé — 2703, P32, frein…" autocomplete="off">
+          <button class="clr" onclick="clearQ()" aria-label="Effacer">×</button>
+        </div>
+        <div class="filters" id="filters">
+          <div class="f sel" data-f="all">Tout</div>
+          <div class="f" data-f="otis">Otis</div>
+          <div class="f" data-f="orona">Orona</div>
+        </div>
+      </div>
+      <div class="count" id="count"></div>
+      <div id="codeList"></div>
+    </div>
+  </div>
+
+</div>
+
+<nav class="tabs">
+  <button class="on" id="tab-diag" onclick="showView('diag')">
+    <svg viewBox="0 0 24 24"><path d="M4 3v18M4 7h8M4 12h8M4 17h8"/><rect x="14" y="9" width="6" height="6" rx="1"/></svg>
+    Diagnostic
+  </button>
+  <button id="tab-codes" onclick="showView('codes')">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+    Codes
+  </button>
+</nav>
+
+<div class="toast" id="toast">Copié</div>
+
+<script>
+/* ================= ÉTAT ================= */
+const S={brand:'',step:1,branch:null,answers:{},marks:{},filter:'all'};
+
+/* ================= SÉCURITÉ ================= */
+const SAFETY=[
+ {t:"Personne dans la cabine",d:"Frapper, appeler, écouter avant toute manœuvre."},
+ {t:"Appareil consigné",d:"Avant toute intervention en gaine, en cuvette ou sur le toit."},
+ {t:"Balisage au palier",d:"Portes condamnées, usagers prévenus."},
+ {t:"Inspection avant de monter",d:"Boîte d'inspection testée depuis le palier, jamais depuis le toit."}
+];
+
+/* ================= BRANCHES ================= */
+const BRANCHES={
+A:{eyebrow:"Piste A",title:"Alimentation",lede:"Rien ne s'allume : tu cherches où le courant s'arrête, du tableau vers l'appareil.",
+ checks:[
+  {t:"Disjoncteur et interrupteur principal",d:"Déclenché, ou simplement coupé par un artisan ou le syndic. Ça arrive plus souvent qu'on ne croit."},
+  {t:"Fusibles d'armoire",d:"Les mesurer. Un fusible grillé peut avoir l'air parfaitement sain."},
+  {t:"Relais de phase",d:"Absence ou inversion de phase — le grand classique après une coupure réseau ou des travaux dans l'immeuble."},
+  {t:"Transformateur de manœuvre et alimentations cartes",d:"Primaire, secondaire, puis les tensions d'arrivée sur les cartes.",
+   otis:"LED d'alimentation des cartes. Sur Gen2, la LED <code>Bat_Mode</code> qui clignote pointe une alimentation générale défaillante, pas les batteries.",
+   orona:"Arca III — carte NGE : <code>J1</code> 380 V AC · <code>J2</code>/<code>J3</code> 230 V AC · <code>J16</code> 24 V DC · carte PBCM <code>J27</code> 24 V DC. Au repos sain, LED vertes 24 V / 5 V / 3V3 allumées sur PBCM."},
+  {t:"Arrêts d'urgence",d:"Cuvette, toit de cabine, boîte d'inspection. Un arrêt resté ouvert après le passage d'un collègue immobilise tout."}
+ ]},
+B:{eyebrow:"Piste B",title:"Chaîne de sécurité",lede:"Sous tension mais aucun appel pris. La branche la plus rentable : tu cherches d'abord OÙ la chaîne est coupée, le pourquoi vient après.",
+ checks:[
+  {t:"Lire l'état de la chaîne en armoire",d:"Repérer le premier point mort, puis remonter en amont. Le schéma et le multimètre font le reste.",
+   orona:"Sur Arca, chaîne découpée en points visibles en LED vertes sur PBCM : <code>P32</code> chaîne primaire · <code>P35</code> portes palières manuelles · <code>P35B</code> portes cabine · <code>P36</code> portes palières. Au repos sain les quatre sont allumées ; celle qui est éteinte donne la zone."},
+  {t:"Contacts de portes palières",d:"Le suspect n°1. Si la chaîne coupe sur un palier précis, tu as ton étage.",
+   orona:"P36 éteint (ou P35 sur portes manuelles) → portes palières, inutile de monter en gaine."},
+  {t:"Contact de porte cabine",d:"Déréglé, encrassé, ou porte fermée sans confirmation électrique.",
+   orona:"Correspond au point <code>P35B</code>."},
+  {t:"Fins de course, limiteur, parachute, poulie tendeuse",d:"Ne jamais réarmer un parachute ou un limiteur sans avoir compris pourquoi il a déclenché.",
+   otis:"<code>202</code> / <code>203</code> : coupure de la chaîne de sécurité en grande ou petite vitesse.",
+   orona:"Défaut <code>1</code> : chaîne interrompue avant P32 en marche. La doc Orona note que la poulie tendeuse du limiteur provoque des pannes intermittentes."},
+  {t:"Contact de cuvette et amortisseurs",d:"Souvent oublié, et souvent en cause après une intervention récente ou une infiltration."},
+  {t:"Défaut mémorisé ?",d:"Certaines manœuvres gardent le défaut en mémoire : l'appareil reste bloqué même une fois le contact rétabli.",
+   orona:"Si <code>MémP32Marche</code> (3.1.9) est activé, le défaut 1 est mémorisé : lancer <code>1.6 Reset pannes</code> après réparation."}
+ ]},
+P:{eyebrow:"Piste P",title:"Portes",lede:"Le plus gros volume d'immobilisations. Va du mécanique visible vers l'électronique — jamais l'inverse.",
+ checks:[
+  {t:"Seuils, rails et galets",d:"Débris, gravier, encrassement. Une porte qui force sur un seuil sale reproduit la panne toutes les semaines."},
+  {t:"Cellule et barrage lumineux",d:"Relais collé ou activation intermittente. Isoler la cellule et retester lève le doute en deux minutes."},
+  {t:"Sabre, crochet de verrouillage, patins",d:"Réglage du crochet et entraînement avec la porte palière. Usure asymétrique = un étage plus sollicité."},
+  {t:"Courroie ou chaîne d'opérateur",d:"Détendue : à-coups, décalage de position, puis arrêt complet. Usure normale avec les cycles."},
+  {t:"Ordres venant de la manœuvre",d:"Le signal d'ouverture ou de fermeture arrive-t-il vraiment à l'opérateur ? Multimètre aux bornes."},
+  {t:"Opérateur et encodeur",d:"Tension présente au moteur sans mouvement → moteur mort. Encodeur usé → arrêts prématurés qu'on confond avec du mécanique.",
+   otis:"<code>0102</code> protection en fermeture (DTC) · <code>0103</code> protection en ouverture (DTO)."},
+  {t:"Obstruction et cycles répétés",d:"Une manœuvre qui annule les appels après plusieurs cycles ratés se présente comme une panne franche.",
+   orona:"<code>602</code>/<code>603</code> sporadiques : cas connu lié à l'annulation de mouvement de porte, désactivable en paramètre."}
+ ]},
+C:{eyebrow:"Piste C",title:"Traction, frein, drive",lede:"Portes fermées, ordre donné, rien ne part. Écoute d'abord, mesure ensuite.",
+ checks:[
+  {t:"Contacteurs",d:"Collent-ils ? Retombent-ils ? Le bruit t'apprend déjà la moitié.",
+   orona:"<code>348</code> : entrée contacteur CEM1 vue active alors que sa bobine est coupée — contacteur collé."},
+  {t:"Frein",d:"Levée mécanique et électrique, tension de levée, contacts de position de frein.",
+   otis:"Défauts BS1 / BS2 : incohérence des contacts de position de frein.",
+   orona:"<code>345</code> freinage pendant le fonctionnement · <code>804</code> glissement."},
+  {t:"Variateur",d:"Défaut interne, dépassement de couple, surtempérature. Relever le code avant tout reset.",
+   otis:"<code>0105</code> DBSS fault · <code>2703</code> défaut drive reçu · <code>2705</code> limite de couple · <code>2710</code> pas prêt à partir en 5 s.",
+   orona:"Unidrive SP ou M : LED rouge allumée en fonctionnement normal, ne pas la prendre pour un défaut."},
+  {t:"Sens de rotation et paramètres moteur",d:"Après une intervention sur le treuil ou un changement de carte, l'appareil peut refuser de partir sans être en panne.",
+   orona:"<code>310</code>/<code>311</code> : vérifier le sens de mouvement et les paramètres moteur."},
+  {t:"Communication entre cartes",d:"Un défaut de dialogue se présente comme une panne de traction.",
+   otis:"LED <code>CAN_OK</code> qui ne clignote pas → câblage CAN H / CAN L, liaisons HL1, HL2, PE.",
+   orona:"Tensions du bus CAN (24 V / 0 V) et LED CPU : jaune clignotante + rouge éteinte = sain."},
+  {t:"Système de sauvetage auxiliaire",d:"Un dispositif de secours mal raccordé bloque le départ normal.",
+   orona:"<code>315</code> : sortie ActRe activée sans retour ConRe en 30 s. Vérifier la liaison au tableau de sauvetage et le relais R1."}
+ ]},
+D:{eyebrow:"Piste D",title:"Nivelage et position",lede:"Elle roule mais elle arrive mal. Tu cherches ce qui informe la manœuvre de sa position.",
+ checks:[
+  {t:"Capteurs de gaine, aimants, écrans",d:"Plaquette déplacée, aimant décollé, capteur encrassé. Vérifier à l'étage où le décalage apparaît.",
+   orona:"LED <code>LZP</code> jaune sur NGE : allumée en zone de portes. Un LZP capricieux explique beaucoup de décalages."},
+  {t:"Nivelage et isonivelage",d:"Le décalage est-il constant à tous les niveaux, ou seulement à un ou deux ? La réponse partage le diagnostic en deux.",
+   otis:"<code>2709</code> cabine hors zone de porte pendant l'isonivelage · <code>0201</code> recalage."},
+  {t:"Voyage de reconnaissance de gaine",d:"Après une intervention, un apprentissage raté laisse l'appareil incapable de se positionner.",
+   orona:"<code>610</code> P32 coupé sans interrupteur CU · <code>611</code> nombre d'écrans incohérent · <code>619</code> défaut d'apprentissage, se corrige en re-sauvegardant le paramètre de vitesse normale."},
+  {t:"Courroies ou câbles",d:"Tension et glissement. Une perte de traction se traduit d'abord par un décalage, ensuite par un défaut."},
+  {t:"Frein qui laisse dériver",d:"Cabine qui glisse légèrement au décollage juste après fermeture des portes.",
+   otis:"Sur Gen2, le pre-torque trim du drive donne plus de résultat qu'allonger le temps de levée du frein."}
+ ]},
+E:{eyebrow:"Piste E",title:"Panne intermittente",lede:"Tout marche devant toi. Ta seule matière première, c'est l'historique — pas ce que tu vois maintenant.",
+ checks:[
+  {t:"Relever l'historique complet",d:"Codes, fréquence, horodatage. Photographie l'écran plutôt que de recopier.",
+   orona:"Terminal de maintenance sur la manœuvre : accès par mot de passe, puis lecture des pannes mémorisées."},
+  {t:"Chercher une répétition par étage",d:"Un défaut qui revient toujours au même niveau : capteur de ce palier, porte de ce palier, ou câble pendentif.",
+   otis:"Cas vécu : câble pendentif abîmé laissant 24 V fantômes au passage d'un niveau — appels à répétition au même étage jusqu'au remplacement."},
+  {t:"Suspects connus de l'intermittent",d:"Certaines pièces lâchent par intermittence avant de lâcher pour de bon.",
+   orona:"La poulie tendeuse du limiteur est explicitement citée par Orona comme source de pannes intermittentes sur P32."},
+  {t:"Chercher une répétition par horaire",d:"Heures de pointe → trafic et échauffement. Nuit → coupures secteur. Été → surtempérature variateur."},
+  {t:"Interroger le témoin",d:"Depuis quand, à quelle fréquence, dans quelles conditions. C'est une donnée technique, pas de la politesse."},
+  {t:"Ne jamais repartir sur un simple RAS",d:"Noter les codes relevés même sans intervention. C'est ce qui rendra la 2ème visite courte."}
+ ]}
+};
+
+/* ================= BASE DE CODES ================= */
+const CODES=[
+/* --- ORONA ARCA --- */
+{c:"1",b:"orona",s:"Arca II / III",n:"PAN_NON_P32_MARCHE",
+ d:"Cabine en marche, la chaîne de sécurité a été interrompue en amont du point P32. Non détecté en modes Inspection et Secours.",
+ a:"Contrôler fins de course extrémités, limiteur de vitesse, parachute, poulie tendeuse, contacts, amortisseurs. Si MémP32Marche (3.1.9) est activé, le défaut est mémorisé : lancer 1.6 Reset pannes après réparation.",
+ br:"B",k:"p32 securite chaine marche limiteur parachute"},
+{c:"2",b:"orona",s:"Arca II / III",n:"PAN_NON_P32_REPOS",
+ d:"Cabine au repos, la chaîne de sécurité est restée interrompue un certain temps.",
+ a:"Mêmes contrôles que le défaut 1, en amont du point P32.",br:"B",k:"p32 securite chaine repos"},
+{c:"310",b:"orona",s:"Arca III",n:"Sens de mouvement incorrect",
+ d:"La manœuvre détecte un déplacement dans le mauvais sens.",
+ a:"Vérifier le sens de mouvement configuré et les paramètres moteur du variateur.",br:"C",k:"sens rotation moteur inverse"},
+{c:"311",b:"orona",s:"Arca III",n:"Sens de mouvement incorrect",
+ d:"Variante du 310, même famille de cause.",
+ a:"Vérifier le sens de mouvement configuré et les paramètres moteur.",br:"C",k:"sens rotation moteur inverse"},
+{c:"315",b:"orona",s:"Arca III",n:"PAN_DEPANNAGE_NE_REP",
+ d:"La manœuvre a demandé un mouvement de sauvetage vers l'étage suivant (sortie ActRe activée) mais n'a pas vu revenir l'entrée ConRe dans les 30 secondes.",
+ a:"Vérifier la connexion au système de sauvetage auxiliaire et l'activation du relais R1 du tableau de sauvetage.",br:"C",k:"sauvetage secours depannage relais r1 actre conre"},
+{c:"345",b:"orona",s:"Arca III",n:"Défaut de frein",
+ d:"Freinage détecté pendant le fonctionnement.",
+ a:"Contrôler la levée du frein, mécanique et électrique, et les contacts de position.",br:"C",k:"frein freinage brake"},
+{c:"348",b:"orona",s:"Arca III",n:"FA_CEM1_STUCK",
+ d:"L'entrée du contacteur CEM1 est vue active alors que sa bobine est hors tension.",
+ a:"Contacteur collé : contrôler et remplacer le contacteur CEM1.",br:"C",k:"contacteur colle cem1 stuck"},
+{c:"602",b:"orona",s:"Arca III CPU 6.30",n:"Défaut sporadique de porte",
+ d:"Défaut apparaissant de façon sporadique, lié à l'annulation de mouvement de porte.",
+ a:"Cas connu de la version 6.30 : peut être évité en désactivant l'annulation de mouvement de porte en paramètre.",br:"P",k:"porte sporadique annulation"},
+{c:"603",b:"orona",s:"Arca III CPU 6.30",n:"Défaut sporadique de porte",
+ d:"Même famille que le 602.",
+ a:"Désactiver l'annulation de mouvement de porte si le défaut devient récurrent sur le site.",br:"P",k:"porte sporadique annulation"},
+{c:"610",b:"orona",s:"Arca III",n:"PAN_MANQUE_CU_RECON_GAINE",
+ d:"Pendant un mouvement de reconnaissance de gaine, le point P32 a été coupé sans que l'interrupteur CU soit activé.",
+ a:"Si la fin de course supérieure s'est activée, l'interrupteur CU n'a probablement pas commuté correctement.",br:"D",k:"gaine reconnaissance apprentissage cu p32"},
+{c:"611",b:"orona",s:"Arca III",n:"PAN_INF_NBRE_CS_CU_REC_GAINE",
+ d:"Pendant la reconnaissance de gaine, P32 coupé avec CU actif mais nombre d'écrans détectés insuffisant.",
+ a:"Contrôler le nombre et la position des écrans de gaine.",br:"D",k:"gaine reconnaissance ecrans"},
+{c:"619",b:"orona",s:"Arca III CPU 6.30",n:"Défaut de voyage d'apprentissage",
+ d:"Défaut apparaissant pendant le voyage d'apprentissage de la gaine.",
+ a:"Cas connu : modifier le paramètre de vitesse normale puis le re-sauvegarder, et relancer l'apprentissage.",br:"D",k:"apprentissage voyage gaine vitesse"},
+{c:"804",b:"orona",s:"Arca III",n:"Défaut de glissement",
+ d:"Glissement détecté entre la position théorique et la position réelle.",
+ a:"Contrôler l'adhérence, la tension des câbles, l'état des gorges de poulie et le frein.",br:"D",k:"glissement patinage adherence cable"},
+{c:"P32",b:"orona",s:"Arca II / III",n:"Point chaîne primaire",
+ d:"Premier point de contrôle de la chaîne de sécurité, visible en LED verte sur la carte PBCM.",
+ a:"LED éteinte : chercher en amont — fins de course, limiteur, parachute, poulie tendeuse, amortisseurs, contacts cuvette.",br:"B",k:"point securite chaine led pbcm primaire"},
+{c:"P35",b:"orona",s:"Arca II / III",n:"Point portes palières manuelles",
+ d:"Point de chaîne dédié aux portes palières manuelles, LED verte sur PBCM.",
+ a:"LED éteinte : contrôler les contacts des portes palières manuelles.",br:"B",k:"point securite portes palieres manuelles led"},
+{c:"P35B",b:"orona",s:"Arca II / III",n:"Point portes cabine",
+ d:"Point de chaîne dédié aux portes de cabine, LED verte sur PBCM.",
+ a:"LED éteinte : contrôler le contact de porte cabine, son réglage et sa propreté.",br:"B",k:"point securite porte cabine led"},
+{c:"P36",b:"orona",s:"Arca II / III",n:"Point portes palières",
+ d:"Point de chaîne dédié aux portes palières automatiques, LED verte sur PBCM.",
+ a:"LED éteinte : contrôler les verrouillages et contacts palier. Si la coupure est sur un palier précis, tu tiens ton étage.",br:"B",k:"point securite portes palieres led verrouillage"},
+{c:"LZP",b:"orona",s:"Arca III — carte NGE",n:"Zone de portes",
+ d:"LED jaune allumée quand la cabine se trouve en zone de portes.",
+ a:"LZP capricieux ou absent : contrôler capteurs de gaine, aimants et écrans à l'étage concerné.",br:"D",k:"zone porte nivelage capteur nge led"},
+{c:"1.6",b:"orona",s:"Arca — terminal",n:"Reset pannes",
+ d:"Fonction du terminal de maintenance qui efface les défauts mémorisés.",
+ a:"À lancer après réparation d'un défaut mémorisé, sinon l'appareil reste bloqué malgré la réparation. Relever l'historique AVANT.",br:"B",k:"reset pannes memorise terminal remise service"},
+
+/* --- OTIS TCBC / Gen2 --- */
+{c:"0100",b:"otis",s:"Gen2 — TCBC",n:"Op Mode NAV",
+ d:"Le programme s'est mis en état NAV (non disponible).",
+ a:"Relever les défauts qui précèdent dans l'historique : le NAV est une conséquence, pas une cause.",br:"E",k:"nav hors service mode"},
+{c:"0101",b:"otis",s:"Gen2 — TCBC",n:"EPO shutdown",
+ d:"La cabine n'a pas pu se déplacer en manœuvre sur courant de secours.",
+ a:"Contrôler l'alimentation de secours, les batteries et le circuit de manœuvre secours.",br:"A",k:"secours batterie epo courant"},
+{c:"0102",b:"otis",s:"Gen2 — TCBC",n:"OpMode DTC",
+ d:"Protection des portes en fermeture.",
+ a:"Obstruction, cellule, seuils encrassés, réglage de l'opérateur.",br:"P",k:"porte fermeture protection dtc"},
+{c:"0103",b:"otis",s:"Gen2 — TCBC",n:"OpMode DTO",
+ d:"Protection des portes en ouverture.",
+ a:"Mécanique de l'opérateur, galets, sabre, effort d'ouverture.",br:"P",k:"porte ouverture protection dto"},
+{c:"0104",b:"otis",s:"Gen2 — TCBC",n:"OpMode DCP",
+ d:"Cabine retardée.",
+ a:"Chercher ce qui ralentit le cycle : portes, appels, trafic, temporisations.",br:"P",k:"cabine retard dcp"},
+{c:"0105",b:"otis",s:"Gen2 — TCBC",n:"DBSS fault",
+ d:"Le contrôle moteur a été indisponible.",
+ a:"Aller lire les défauts du DBSS lui-même : le 0105 signale le symptôme côté manœuvre.",br:"C",k:"dbss drive moteur variateur"},
+{c:"0106",b:"otis",s:"Gen2 — TCBC",n:"PDS active",
+ d:"L'interrupteur de partition de surface est ouvert.",
+ a:"Contrôler l'interrupteur PDS et son câblage.",br:"B",k:"pds partition interrupteur"},
+{c:"0107",b:"otis",s:"Gen2 — TCBC",n:"DS bypass",
+ d:"Anomalie de retombée du relais de shuntage de porte (DDSR) en manœuvre pompier.",
+ a:"Contrôler le relais DDSR et son circuit.",br:"B",k:"shuntage porte pompier ddsr relais"},
+{c:"0108",b:"otis",s:"Gen2 — TCBC",n:"EEC bypass",
+ d:"Anomalie de retombée du relais de shuntage de la trappe en manœuvre pompier.",
+ a:"Contrôler le relais de shuntage trappe et son circuit.",br:"B",k:"shuntage trappe pompier relais"},
+{c:"0201",b:"otis",s:"Gen2 — TCBC",n:"Recalage",
+ d:"L'appareil a effectué un recalage.",
+ a:"Recalages répétés : capteurs de gaine, aimants, glissement. Un recalage isolé est normal.",br:"D",k:"recalage position gaine"},
+{c:"202",b:"otis",s:"Gen2 — TCBC",n:"/ES in FR",
+ d:"Coupure de la chaîne de sécurité en grande vitesse.",
+ a:"Chercher le point de coupure — le fait que ce soit en grande vitesse oriente vers un contact qui vibre ou décolle.",br:"B",k:"chaine securite grande vitesse coupure"},
+{c:"203",b:"otis",s:"Gen2 — TCBC",n:"/ES in SR",
+ d:"Coupure de la chaîne de sécurité en petite vitesse.",
+ a:"Chercher le point de coupure, souvent aux abords des zones de porte.",br:"B",k:"chaine securite petite vitesse coupure"},
+{c:"2505",b:"otis",s:"Otis 300VF / MCSS",n:"Timeout MCSS ↔ DBSS",
+ d:"Dépassement du délai de communication entre MCSS et DBSS, ou débordement du buffer de sortie.",
+ a:"Contrôler la liaison et le câblage entre manœuvre et drive.",br:"C",k:"communication timeout mcss dbss liaison"},
+{c:"2600",b:"otis",s:"Otis 300VF / MCSS",n:"Dépassement de position",
+ d:"La cabine a dépassé la position d'arrêt.",
+ a:"Frein, courbe de décélération, capteurs de position.",br:"D",k:"depassement arret position survitesse"},
+{c:"2601",b:"otis",s:"Otis 300VF / MCSS",n:"Erreur de synchronisation de courbe",
+ d:"Désynchronisation de la courbe de déplacement.",
+ a:"Paramètres de courbe, encodeur, retour vitesse.",br:"D",k:"courbe synchronisation encodeur"},
+{c:"2701",b:"otis",s:"Otis 300VF / MCSS",n:"Drive non prêt",
+ d:"Cinq secondes après l'ordre PREPARE TO RUN ou après un reset, le drive n'est toujours pas prêt.",
+ a:"Lire les défauts internes du drive avant tout reset.",br:"C",k:"drive pret timeout prepare run"},
+{c:"2702",b:"otis",s:"Otis 300VF / MCSS",n:"Timeout verrouillage DBSS",
+ d:"Dépassement de délai au verrouillage ou déverrouillage du DBSS.",
+ a:"Contrôler le frein et ses retours de position.",br:"C",k:"dbss verrouillage timeout frein"},
+{c:"2703",b:"otis",s:"Otis 300VF / MCSS",n:"Défaut drive DBSS",
+ d:"Un défaut de drive a été reçu du DBSS. Sur Gen2, souvent associé au frein ou au drive ReGen (OVFR).",
+ a:"Isoler frein et drive : contrôler la tension de pilotage du contacteur de frein avant de conclure au drive. Lire le défaut interne du variateur.",br:"C",k:"drive dbss defaut regen ovfr frein"},
+{c:"2704",b:"otis",s:"Otis 300VF / MCSS",n:"Arrêt DBSS",
+ d:"Message d'arrêt ou de mise hors service reçu du DBSS.",
+ a:"Souvent une condition de surtempérature. Contrôler ventilation et refroidissement du drive.",br:"C",k:"dbss arret surtemperature ventilation"},
+{c:"2705",b:"otis",s:"Otis 300VF / MCSS",n:"Limite de couple dépassée",
+ d:"Le DBSS a dépassé sa limite de couple.",
+ a:"Frein qui traîne, guidage dur, surcharge, mauvais paramétrage moteur. Mesurer l'intensité consommée.",br:"C",k:"couple surcharge frein intensite"},
+{c:"2709",b:"otis",s:"Otis 300VF / MCSS",n:"Hors zone de porte en isonivelage",
+ d:"Pendant l'isonivelage, la cabine s'est retrouvée hors zone de porte.",
+ a:"Capteurs de zone, aimants, réglage du nivelage.",br:"D",k:"isonivelage zone porte nivelage capteur"},
+{c:"2710",b:"otis",s:"Otis 300VF / MCSS",n:"Pas prêt à partir en 5 s",
+ d:"L'appareil n'a pas été prêt à démarrer dans les cinq secondes.",
+ a:"Remonter la chaîne : ordre reçu, portes confirmées, drive prêt, frein levé.",br:"C",k:"demarrage timeout pret depart"},
+{c:"2716",b:"otis",s:"Otis 300VF / MCSS",n:"Séquence maintenance → normal",
+ d:"Mauvaise séquence lors du passage du mode maintenance au mode normal.",
+ a:"Contrôler l'ordre de basculement des interrupteurs TCI / ERO / INS.",br:"C",k:"maintenance inspection sequence tci ero"},
+{c:"2717",b:"otis",s:"Otis 300VF / MCSS",n:"TCI / ERO / INS incohérents",
+ d:"Les signaux d'entrée TCI, ERO et INS ne concordent pas.",
+ a:"Un interrupteur d'inspection resté en position intermédiaire ou un câblage abîmé. Classique après une intervention.",br:"B",k:"tci ero inspection incoherent interrupteur"},
+{c:"2718",b:"otis",s:"Otis 300VF / MCSS",n:"Démarrage TCI non sûr",
+ d:"Démarrage en mode toit de cabine jugé non sûr.",
+ a:"Contrôler l'inspection toit de cabine et sa cohérence avec la manœuvre.",br:"B",k:"tci toit cabine inspection demarrage"},
+{c:"47",b:"otis",s:"Gen2 — MCB III",n:"Chk BS1 / BS2",
+ d:"Problème de contact de position de frein : un contact demandé ON est détecté OFF, ou l'inverse.",
+ a:"Contrôler les micro-contacts BS1 et BS2, leur réglage et leur câblage.",br:"C",k:"frein contact position bs1 bs2 micro"},
+{c:"44",b:"otis",s:"Gen2 — MCB III",n:"Chk SW Sig",
+ d:"Interface de sortie SW défectueuse — c'est elle qui alimente le contacteur SW1.",
+ a:"Remplacer la carte MCB III.",br:"C",k:"mcb sortie sw contacteur carte"},
+{c:"46",b:"otis",s:"Gen2 — MCB III",n:"Chk RDY Sig",
+ d:"Défaut MCB III : pas de sortie du signal ready.",
+ a:"Contrôler puis remplacer la carte MCB III.",br:"C",k:"mcb ready signal carte"},
+{c:"CAN_OK",b:"otis",s:"Gen2 — cartes",n:"LED bus CAN",
+ d:"LED qui doit clignoter. Fixe ou éteinte, elle signale un problème de communication entre cartes.",
+ a:"Contrôler le câblage CAN H / CAN L entre cartes et les liaisons HL1, HL2, PE.",br:"C",k:"can bus communication led cartes"},
+{c:"Bat_Mode",b:"otis",s:"Gen2 — SPBC",n:"LED mode batterie",
+ d:"LED clignotante : problème d'alimentation générale, et non un problème de batteries.",
+ a:"Contrôler les alimentations de la TCBC et les phases sur l'OCB.",br:"A",k:"batterie alimentation spbc led secours"}
+];
+
+/* ================= VUES ================= */
+function showView(v){
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));
+  document.getElementById('v-'+v).classList.add('on');
+  document.getElementById('tab-'+v).classList.add('on');
+  document.getElementById('topTitle').textContent = v==='codes' ? 'Codes défaut' : 'Recherche de panne';
+  window.scrollTo({top:0,behavior:'instant'});
+  if(v==='codes') setTimeout(()=>document.getElementById('q').focus(),80);
+}
+
+/* ================= GAINE ================= */
+const STEPS=5;
+function drawHoist(){
+  const box=document.getElementById('stops'); box.innerHTML='';
+  for(let i=0;i<STEPS;i++){
+    const d=document.createElement('div');
+    d.className='stop'+(i<S.step?' done':'');
+    d.innerHTML='<span></span>'; box.appendChild(d);
+  }
+  const car=document.getElementById('car');
+  const p=(S.step-1)/(STEPS-1);
+  car.style.top='calc(22px + '+(p*100)+'% - '+(p*30)+'px)';
+  car.querySelector('b').textContent=S.step;
+}
+function go(id,step){
+  document.querySelectorAll('#v-diag .screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  if(step){S.step=step;drawHoist();}
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function answer(q,v){
+  S.answers[q]=v;
+  if(q===1) return v==='non'?openBranch('A'):go('s-q2',2);
+  if(q===2) return v==='non'?openBranch('B'):go('s-q3',2);
+  if(q===3) return v==='non'?openBranch('P'):go('s-q4',2);
+  if(q===4){ if(v==='nepart')return openBranch('C'); if(v==='niveau')return openBranch('D'); return openBranch('E'); }
+}
+function openBranch(key){
+  S.branch=key; S.marks={};
+  const b=BRANCHES[key];
+  document.getElementById('bEyebrow').textContent=b.eyebrow;
+  document.getElementById('bTitle').textContent=b.title;
+  document.getElementById('bLede').textContent=b.lede;
+  document.getElementById('warnTxt').innerHTML = (S.brand==='orona')
+    ? "Relève l'historique avant toute coupure. Attention aux défauts mémorisés : sur Arca, un contact réparé ne suffit pas, il faut lancer le <code>Reset pannes</code> (1.6) — sinon tu croiras que ta réparation n'a rien donné."
+    : "Relève l'historique des défauts avant toute coupure. Un reset relance l'appareil et efface la seule preuve que tu avais — la panne reviendra sans toi.";
+  const box=document.getElementById('checks'); box.innerHTML='';
+  b.checks.forEach((c,i)=>{
+    let notes='';
+    if(c.otis  && (S.brand==='otis' ||S.brand===''||S.brand==='autre')) notes+='<div class="note"><b>Otis</b> '+c.otis+'</div>';
+    if(c.orona && (S.brand==='orona'||S.brand===''||S.brand==='autre')) notes+='<div class="note"><b>Orona</b> '+c.orona+'</div>';
+    const el=document.createElement('div');
+    el.className='check'; el.id='ck'+i;
+    el.innerHTML='<div class="row"><div class="n">'+String(i+1).padStart(2,'0')+'</div>'+
+      '<div class="body"><div class="t">'+c.t+'</div><div class="d">'+c.d+'</div>'+notes+'</div></div>'+
+      '<div class="acts"><button class="a-ok" onclick="mark('+i+',\'ok\')">Contrôlé, RAS</button>'+
+      '<button class="a-hit" onclick="mark('+i+',\'hit\')">Défaut ici</button></div>';
+    box.appendChild(el);
+  });
+  go('s-branch',3);
+}
+function mark(i,v){
+  S.marks[i]=(S.marks[i]===v)?null:v;
+  const el=document.getElementById('ck'+i);
+  el.classList.remove('ok','hit');
+  if(S.marks[i]) el.classList.add(S.marks[i]);
+  el.querySelectorAll('.acts button').forEach(b=>b.classList.remove('sel'));
+  if(S.marks[i]==='ok')  el.querySelector('.a-ok').classList.add('sel');
+  if(S.marks[i]==='hit') el.querySelector('.a-hit').classList.add('sel');
+}
+
+/* ================= RÉCAP ================= */
+function buildRecap(){ go('s-recap',5); renderRecap(); }
+function renderRecap(){
+  const b=BRANCHES[S.branch], g=id=>document.getElementById(id).value.trim();
+  const avis=g('fAvis'),site=g('fSite'),motif=g('fMotif'),codes=g('fCodes'),
+        arr=g('fArr'),dep=g('fDep'),cause=g('fCause');
+  let t='';
+  if(avis)t+='AVIS '+avis+'\n';
+  if(site)t+=site+'\n';
+  if(S.brand)t+='Marque : '+S.brand.charAt(0).toUpperCase()+S.brand.slice(1)+'\n';
+  if(motif)t+='Motif : '+motif+'\n';
+  if(arr||dep)t+='Arrivée '+(arr||'—')+' · Départ '+(dep||'—')+'\n';
+  t+='\nPiste suivie : '+b.title+'\n';
+  if(codes)t+='Codes relevés : '+codes+'\n';
+  t+='\nCe que j\'ai fait\n';
+  let any=false;
+  b.checks.forEach((c,i)=>{
+    if(S.marks[i]==='ok'){t+='✓ '+c.t+' — contrôlé, RAS\n';any=true;}
+    if(S.marks[i]==='hit'){t+='✓ '+c.t+' — DÉFAUT IDENTIFIÉ\n';any=true;}
+  });
+  if(!any)t+='(aucun point coché)\n';
+  if(cause)t+='\nCause et remise en service\n'+cause+'\n';
+  t+='\nStatut : réalisée';
+  document.getElementById('recapBox').textContent=t;
+  return t;
+}
+function copyRecap(){
+  const t=renderRecap();
+  const done=()=>{const e=document.getElementById('toast');e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1600);};
+  function fb(){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done();}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(fb); else fb();
+}
+
+/* ================= MOTEUR DE CODES ================= */
+function norm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+
+function score(item,q){
+  const c=norm(item.c), n=norm(item.n), d=norm(item.d), k=norm(item.k||'');
+  if(c===q) return 100;
+  if(c.replace(/^0+/,'')===q.replace(/^0+/,'')) return 95;
+  if(c.startsWith(q)) return 80;
+  if(n.includes(q)) return 60;
+  if(k.includes(q)) return 45;
+  if(d.includes(q)) return 30;
+  return 0;
+}
+
+function renderCodes(){
+  const raw=document.getElementById('q').value.trim();
+  const q=norm(raw);
+  let list=CODES.filter(x=>S.filter==='all'||x.b===S.filter);
+  if(q){
+    list=list.map(x=>({x,sc:score(x,q)})).filter(o=>o.sc>0)
+             .sort((a,b)=>b.sc-a.sc).map(o=>o.x);
+  }else{
+    list=list.sort((a,b)=>a.b===b.b ? a.c.localeCompare(b.c,'fr',{numeric:true}) : a.b.localeCompare(b.b));
+  }
+  const cnt=document.getElementById('count');
+  cnt.textContent = q ? (list.length+' résultat'+(list.length>1?'s':'')+' pour « '+raw+' »')
+                      : (list.length+' codes référencés');
+  const box=document.getElementById('codeList');
+  if(!list.length){
+    box.innerHTML='<div class="empty"><b>Rien trouvé pour « '+raw+' »</b>'+
+      'Essaie le numéro seul, un mot du symptôme (frein, porte, gaine), ou bascule le filtre sur Tout.</div>';
+    return;
+  }
+  box.innerHTML='';
+  list.forEach((x,i)=>{
+    const el=document.createElement('div');
+    el.className='code'+(q&&i===0?' open':'');
+    el.innerHTML=
+      '<div class="hd"><div class="num">'+x.c+'</div><div class="ttl">'+x.n+'</div>'+
+      '<div class="tag '+x.b+'">'+x.b+'</div></div>'+
+      '<div class="bd"><div class="sys">'+x.s+'</div>'+
+      '<div class="desc">'+x.d+'</div>'+
+      '<div class="do"><b>Conduite à tenir</b>'+x.a+'</div>'+
+      '<div class="goto">Piste associée : <span>'+BRANCHES[x.br].title+'</span></div></div>';
+    el.querySelector('.hd').onclick=()=>el.classList.toggle('open');
+    box.appendChild(el);
+  });
+}
+function clearQ(){document.getElementById('q').value='';renderCodes();document.getElementById('q').focus();}
+
+/* ================= INIT ================= */
+document.querySelectorAll('#segBrand .seg').forEach(el=>{
+  el.onclick=()=>{document.querySelectorAll('#segBrand .seg').forEach(s=>s.classList.remove('sel'));
+    el.classList.add('sel');S.brand=el.dataset.b;};
+});
+document.querySelectorAll('#filters .f').forEach(el=>{
+  el.onclick=()=>{document.querySelectorAll('#filters .f').forEach(s=>s.classList.remove('sel'));
+    el.classList.add('sel');S.filter=el.dataset.f;renderCodes();};
+});
+document.getElementById('q').addEventListener('input',renderCodes);
+
+const sl=document.getElementById('safeList');
+SAFETY.forEach((c,i)=>{
+  const el=document.createElement('div');
+  el.className='check';
+  el.innerHTML='<div class="row"><div class="n">'+String(i+1).padStart(2,'0')+'</div>'+
+    '<div class="body"><div class="t">'+c.t+'</div><div class="d">'+c.d+'</div></div></div>';
+  el.onclick=()=>el.classList.toggle('ok');
+  sl.appendChild(el);
+});
+['fAvis','fSite','fMotif'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',()=>{
+    const a=document.getElementById('fAvis').value.trim();
+    const s=document.getElementById('fSite').value.trim();
+    document.getElementById('topSite').innerHTML=(s?'<b>'+s+'</b>':'')+(a?'avis '+a:'');
+  });
+});
+document.getElementById('footDate').textContent=
+  new Date().toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'});
+
+drawHoist();
+renderCodes();
+</script>
+</body>
+</html>
